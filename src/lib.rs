@@ -24,6 +24,8 @@ pub mod chains;
 pub mod connection;
 mod context;
 pub mod device;
+#[cfg(ios_platform)]
+pub mod eagl;
 pub mod error;
 mod gl_utils;
 #[cfg(any(android_platform, ohos_platform))]
@@ -48,6 +50,8 @@ pub mod x11;
 pub use angle as default;
 #[cfg(macos_platform)]
 pub use cgl as default;
+#[cfg(ios_platform)]
+pub use eagl as default;
 #[cfg(any(android_platform, ohos_platform))]
 pub use hardware_buffer as default;
 #[cfg(all(x11_platform, not(wayland_default)))]

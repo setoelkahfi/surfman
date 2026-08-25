@@ -38,7 +38,16 @@ fn main() {
     let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap();
     let dest = PathBuf::from(&env::var("OUT_DIR").unwrap());
 
-    // Generate EGL bindings.
+    // The `eagl` backend calls into EAGL, which no objc2 crate links for us.
+    if target_os == "ios" {
+        println!("cargo:rustc-link-lib=framework=OpenGLES");
+    }
+
+    // Generate EGL bindings. Apple platforms have no EGL, but `lib.rs` still
+    // compiles the binding module for every `unix` target, so the file has to
+    // exist there too. `StructGenerator` emits function pointers loaded at
+    // runtime rather than `extern` declarations, so nothing lands in the import
+    // table for it.
     if target_os == "android"
         || (target_os == "windows" && cfg!(feature = "sm-angle"))
         || target_env == "ohos"
